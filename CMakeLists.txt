@@ -6,3 +6,16 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 include(CTest)
+
+function(ember_test name library)
+    add_executable(${name} tests/${name}.cpp)
+    target_link_libraries(${name} PRIVATE ${library})
+    add_test(NAME ${name} COMMAND ${name})
+endfunction()
+
+add_library(ember_backend src/cpu_backend.cpp)
+target_include_directories(ember_backend PUBLIC include)
+
+if(BUILD_TESTING)
+    ember_test(backend_test ember_backend)
+endif()
