@@ -55,6 +55,8 @@ public:
     std::size_t position() const noexcept { return position_; }
 
 private:
+    friend class Generator;
+
     struct Cache {
         std::vector<float> keys;
         std::vector<float> values;

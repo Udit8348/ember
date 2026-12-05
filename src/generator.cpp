@@ -35,33 +35,40 @@ Generator::Generator(const Model& model, const Backend& backend, const Tokenizer
 
 Generation Generator::append_and_generate(std::string_view prompt, std::size_t max_tokens) {
     const auto input = tokenizer_.encode(prompt);
-    const bool first_turn = decoder_.position() == 0;
-    if (input.size() + first_turn > context_ - decoder_.position()) {
+    const auto start = decoder_.position();
+    const bool first_turn = start == 0;
+    if (input.size() + first_turn > context_ - start) {
         throw std::length_error("prompt does not fit in the decoder context");
     }
     if (!first_turn && input.empty()) {
         throw std::invalid_argument("continuation requires new prompt text");
     }
 
-    std::span<const float> logits;
-    if (first_turn) {
-        logits = decoder_.step(Tokenizer::bos_id);
-    }
-    for (const int token : input) {
-        logits = decoder_.step(token);
-    }
+    try {
+        std::span<const float> logits;
+        if (first_turn) {
+            logits = decoder_.step(Tokenizer::bos_id);
+        }
+        for (const int token : input) {
+            logits = decoder_.step(token);
+        }
 
-    std::vector<int> output;
-    for (;;) {
-        const int token = greedy_token(logits);
-        if (token == Tokenizer::eos_id) {
-            return {tokenizer_.decode(output), true};
+        std::vector<int> output;
+        for (;;) {
+            const int token = greedy_token(logits);
+            if (token == Tokenizer::eos_id) {
+                return {tokenizer_.decode(output), true};
+            }
+            if (output.size() == max_tokens || decoder_.position() == context_) {
+                return {tokenizer_.decode(output), false};
+            }
+            output.push_back(token);
+            logits = decoder_.step(token);
         }
-        if (output.size() == max_tokens || decoder_.position() == context_) {
-            return {tokenizer_.decode(output), false};
-        }
-        output.push_back(token);
-        logits = decoder_.step(token);
+    } catch (...) {
+        // Steps write KV rows starting at start. The committed prefix is intact.
+        decoder_.position_ = start;
+        throw;
     }
 }
 

@@ -10,7 +10,7 @@ include(CTest)
 function(ember_test name library)
     add_executable(${name} tests/${name}.cpp)
     target_link_libraries(${name} PRIVATE ${library})
-    add_test(NAME ${name} COMMAND ${name})
+    add_test(NAME ${name} COMMAND ${name} ${ARGN})
 endfunction()
 
 add_library(ember_backend src/cpu_backend.cpp)
@@ -59,6 +59,7 @@ add_executable(ember app/main.cpp)
 target_link_libraries(ember PRIVATE ember_generation)
 
 if(BUILD_TESTING)
+    ember_test(generation_retry_test ember_generation "${PROJECT_SOURCE_DIR}/examples/demo.ember")
     add_test(NAME generation_demo COMMAND ${CMAKE_COMMAND}
         "-DEXE=$<TARGET_FILE:ember>"
         "-DCHECKPOINT=${PROJECT_SOURCE_DIR}/examples/demo.ember"
