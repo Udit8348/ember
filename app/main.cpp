@@ -2,8 +2,10 @@
 
 #include "ember/backend.hpp"
 #include "ember/generator.hpp"
+#include "ember/harness.hpp"
 #include "ember/tokenizer.hpp"
 
+#include <array>
 #include <cstdint>
 #include <filesystem>
 #include <iostream>
@@ -64,6 +66,7 @@ void usage() {
     std::cerr << "Usage\n"
               << "  ember tokenize MERGES TEXT\n"
               << "  ember generate CHECKPOINT PROMPT [cpu|scalar|metal]\n"
+              << "  ember run CHECKPOINT PROMPT [cpu|scalar|metal]\n"
               << "  ember mcp-serve\n"
               << "  ember mcp-list\n"
               << "  ember mcp-call TOOL ARGUMENTS_JSON\n";
@@ -105,6 +108,25 @@ int main(int argc, char** argv) try {
                 std::cout << ' ' << token;
             }
             std::cout << '\n' << tokenizer.decode(tokens) << '\n';
+            return 0;
+        }
+        if (command == "run" && (argc == 4 || argc == 5)) {
+            Inference inference(argv[2], argc == 5 ? argv[4] : "cpu");
+            ember::mcp::Client client(executable_path(), {"mcp-serve"});
+            client.initialize();
+            constexpr std::array<std::string_view, 1> allowed{"add"};
+            const auto result = ember::run_harness(client, [&](std::string_view prompt) {
+                auto generated = inference.generator.append_and_generate(prompt);
+                if (!generated.reached_eos) {
+                    throw std::runtime_error("generation reached its token or context limit");
+                }
+                return generated.text;
+            }, argv[3], allowed);
+            for (const auto& call : result.calls) {
+                std::cerr << "tool " << call.name << ' ' << call.arguments.dump()
+                          << " -> " << call.result.text << '\n';
+            }
+            std::cout << result.answer << '\n';
             return 0;
         }
         if (command == "generate" && (argc == 4 || argc == 5)) {

@@ -71,8 +71,20 @@ target_include_directories(ember_mcp PUBLIC include)
 target_include_directories(ember_mcp SYSTEM PUBLIC third_party)
 
 target_sources(ember PRIVATE app/tools.cpp)
-target_link_libraries(ember PRIVATE ember_mcp)
 
 if(BUILD_TESTING)
     ember_test(mcp_test ember_mcp)
+endif()
+
+add_library(ember_harness src/harness.cpp)
+target_link_libraries(ember_harness PUBLIC ember_mcp)
+target_link_libraries(ember PRIVATE ember_harness)
+
+if(BUILD_TESTING)
+    ember_test(harness_test ember_harness)
+    add_test(NAME harness_demo COMMAND ${CMAKE_COMMAND}
+        "-DEXE=$<TARGET_FILE:ember>"
+        "-DCHECKPOINT=${PROJECT_SOURCE_DIR}/examples/demo.ember"
+        "-DBACKEND=cpu"
+        -P "${PROJECT_SOURCE_DIR}/tests/harness_demo.cmake")
 endif()
