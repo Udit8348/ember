@@ -51,3 +51,17 @@ target_link_libraries(ember_model PUBLIC ember_backend)
 if(BUILD_TESTING)
     ember_test(model_test ember_model)
 endif()
+
+add_library(ember_generation src/generator.cpp)
+target_link_libraries(ember_generation PUBLIC ember_model ember_tokenizer)
+
+add_executable(ember app/main.cpp)
+target_link_libraries(ember PRIVATE ember_generation)
+
+if(BUILD_TESTING)
+    add_test(NAME generation_demo COMMAND ${CMAKE_COMMAND}
+        "-DEXE=$<TARGET_FILE:ember>"
+        "-DCHECKPOINT=${PROJECT_SOURCE_DIR}/examples/demo.ember"
+        "-DBACKEND=cpu"
+        -P "${PROJECT_SOURCE_DIR}/tests/demo_test.cmake")
+endif()
