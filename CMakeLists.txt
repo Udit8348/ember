@@ -88,3 +88,11 @@ if(BUILD_TESTING)
         "-DBACKEND=cpu"
         -P "${PROJECT_SOURCE_DIR}/tests/harness_demo.cmake")
 endif()
+
+add_library(ember_vector_index src/vector_index.cpp)
+target_include_directories(ember_vector_index PUBLIC include)
+target_link_libraries(ember PRIVATE ember_vector_index)
+
+if(BUILD_TESTING)
+    ember_test(vector_index_test ember_vector_index)
+endif()
