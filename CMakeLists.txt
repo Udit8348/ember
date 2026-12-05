@@ -65,3 +65,14 @@ if(BUILD_TESTING)
         "-DBACKEND=cpu"
         -P "${PROJECT_SOURCE_DIR}/tests/demo_test.cmake")
 endif()
+
+add_library(ember_mcp src/mcp.cpp src/mcp_process.cpp)
+target_include_directories(ember_mcp PUBLIC include)
+target_include_directories(ember_mcp SYSTEM PUBLIC third_party)
+
+target_sources(ember PRIVATE app/tools.cpp)
+target_link_libraries(ember PRIVATE ember_mcp)
+
+if(BUILD_TESTING)
+    ember_test(mcp_test ember_mcp)
+endif()
