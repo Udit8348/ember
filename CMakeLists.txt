@@ -19,3 +19,10 @@ target_include_directories(ember_backend PUBLIC include)
 if(BUILD_TESTING)
     ember_test(backend_test ember_backend)
 endif()
+
+add_library(ember_tokenizer src/tokenizer.cpp)
+target_include_directories(ember_tokenizer PUBLIC include)
+
+if(BUILD_TESTING)
+    ember_test(tokenizer_test ember_tokenizer)
+endif()
