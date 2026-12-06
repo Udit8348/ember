@@ -59,18 +59,3 @@ flowchart LR
 ### Checkpoint layout
 
 `EMBER001` is followed by six little-endian unsigned 32-bit integers for vocabulary, context, width, heads, hidden width, and layers. The remaining bytes are little-endian float32 weights in row-major order. The tensors are token embeddings, positional embeddings, then each layer’s attention norm, QKV, attention output, feed-forward norm, up projection and down projection, followed by final norm. Place the corresponding `.merges` file beside the checkpoint.
-
-## Interview walkthrough
-
-Run `git log --oneline --reverse` to follow the build in order. Each milestone has a short walkthrough topic.
-
-| Commit | What to explain |
-| --- | --- |
-| `6fc510e` | Compare the scalar reference and the NEON dot product, including the tail. |
-| `e5cf161` | Trace ranked merges and explain byte fallback with a UTF-8 example. |
-| `f3818ff` | Follow one Metal dispatch and identify the copies and synchronization. |
-| `efff00c` | Follow one token through QKV, causal attention, residuals, and logits. |
-| `fcee8df` | Explain tied embeddings, greedy decoding, and the PyTorch export. |
-| `8babf03` | Walk through MCP initialization, request IDs, and tool discovery. |
-| `08cefd6` | Trace model JSON, host dispatch, and observation feedback into the same cache. |
-| `fcd9a58` | Explain cosine normalization, exact top-k, and when a linear scan is sufficient. |
